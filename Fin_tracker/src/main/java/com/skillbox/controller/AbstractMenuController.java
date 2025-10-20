@@ -2,6 +2,7 @@ package com.skillbox.controller;
 
 import com.skillbox.controller.option.MenuOption;
 import com.skillbox.controller.option.OptionUtils;
+
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Scanner;
@@ -26,7 +27,7 @@ public abstract class AbstractMenuController<E extends Enum<E> & MenuOption> {
                 .map(MenuOption::getOption)
                 .collect(Collectors.toSet());
         this.description = description;
-        this.scanner = new Scanner(System.in).useDelimiter("\n");
+        this.scanner = new Scanner(System.in);
     }
 
     /**
@@ -35,19 +36,25 @@ public abstract class AbstractMenuController<E extends Enum<E> & MenuOption> {
      * @return выбранную опцию пункта меню
      */
     protected E selectMenu() {
-        int option;
+        int option = -1;
 
         while (true) {
             System.out.println(description);
             System.out.println(menu);
             System.out.print("Введите нужную опцию и нажмите Enter: ");
 
-            option = scanner.nextInt();
-            if (numOptions.contains(option)) {
-                break;
+            try {
+                String input = scanner.nextLine().trim();
+                option = Integer.parseInt(input);
+
+                if (numOptions.contains(option)) {
+                    break;
+                }
+                System.err.println("Выбрана неверная опция: " + option + "!\n"
+                                   + "Попробуйте заново.\n");
+            } catch (NumberFormatException e) {
+                System.err.println("Неверный формат числа! Введите цифру.\n");
             }
-            System.err.println("Выбрана неверная опция!\n"
-                    + "Попробуйте заново.\n");
         }
         return OptionUtils.of(options, option);
     }
@@ -65,4 +72,18 @@ public abstract class AbstractMenuController<E extends Enum<E> & MenuOption> {
                 .collect(Collectors.joining(System.lineSeparator(), System.lineSeparator(), System.lineSeparator()));
     }
 
+    /**
+     * Читает строку ввода от пользователя.
+     */
+    protected String readLine() {
+        return scanner.nextLine().trim();
+    }
+
+    /**
+     * Читает строку ввода с приглашением.
+     */
+    protected String readLine(String prompt) {
+        System.out.print(prompt);
+        return scanner.nextLine().trim();
+    }
 }
